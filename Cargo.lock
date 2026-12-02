@@ -68,8 +68,8 @@ dependencies = [
 
 [[package]]
 name = "aoclib-rs"
-version = "0.0.17"
-source = "git+https://github.com/glennhartmann/aoclib-rs.git?tag=v0.0.17#9314acc18e7f7279eabfc2d9b4e48cc217e6a135"
+version = "0.0.18"
+source = "git+https://github.com/glennhartmann/aoclib-rs.git?tag=v0.0.18#93f8235fdd1ced5319ba128a9d69f654f05ffbf9"
 dependencies = [
  "anyhow",
  "num-rational",
