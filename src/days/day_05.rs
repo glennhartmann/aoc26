@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashMap,
     io::{BufWriter, Write},
     sync::LazyLock,
 };
@@ -64,21 +64,6 @@ impl Op {
 #[derive(Clone, Debug, derive_more::Deref, derive_more::DerefMut)]
 struct Ops(Vec<Op>);
 
-impl Ops {
-    fn new() -> Self {
-        Self(Vec::new())
-    }
-
-    fn apply(&self, mut i: i64) -> i64 {
-        self.iter().for_each(|op| i = op.apply(i));
-        i
-    }
-
-    fn apply_0(&self) -> i64 {
-        self.apply(0)
-    }
-}
-
 impl From<&str> for Ops {
     fn from(s: &str) -> Self {
         Self(s.split_whitespace().map(Op::new).collect())
@@ -96,77 +81,69 @@ pub fn run(example: bool) {
 }
 
 fn part1<W: Write>(writer: &mut BufWriter<W>, ops: &Ops) {
-    let mut triple_ops = Ops::new();
-    triple_ops.append(&mut ops.clone());
-    triple_ops.append(&mut ops.clone());
-    triple_ops.append(&mut ops.clone());
-
-    let mut v = Ops::new();
-    let mut m = HashMap::new();
-    n_choose_k(&triple_ops, &mut v, 1, &mut m);
-    n_choose_k(&triple_ops, &mut v, 2, &mut m);
-    n_choose_k(&triple_ops, &mut v, 3, &mut m);
-
-    m.remove(&0);
-
-    println!("0: (no buttons pushed)");
-
-    let mut v: Vec<(i64, Ops)> = m.into_iter().collect();
-    v.sort_by_key(|a| a.0);
-
-    let mut total = 0;
-    v.iter().for_each(|(i, v)| {
-        println!("{}: {:?}", i, v);
-        total += i;
-    });
-
+    let total = find_reachable(ops, Some(3));
     printwriteln!(writer, "{}", total).unwrap();
-}
-
-fn n_choose_k_rec(
-    ops: &Ops,
-    v: &mut Ops,
-    start: usize,
-    k: usize,
-    max_k: usize,
-    m: &mut HashMap<i64, Ops>,
-) {
-    if k == max_k {
-        let i = v.apply_0();
-        m.insert(i, v.clone());
-        return;
-    }
-
-    for i in start..ops.len() {
-        v.push(ops[i]);
-        n_choose_k_rec(ops, v, i + 1, k + 1, max_k, m);
-        v.pop();
-    }
-}
-
-fn n_choose_k(ops: &Ops, v: &mut Ops, k: usize, m: &mut HashMap<i64, Ops>) {
-    n_choose_k_rec(ops, v, 0, 0, k, m)
 }
 
 fn part2<W: Write>(writer: &mut BufWriter<W>, ops: &Ops) {
-    let mut reachable = HashSet::new();
-    unlimited_button_presses(ops, &mut reachable);
-
-    let total: i64 = reachable.iter().sum();
+    let total = find_reachable(ops, None);
     printwriteln!(writer, "{}", total).unwrap();
 }
 
-fn unlimited_button_presses_rec(ops: &Ops, reachable: &mut HashSet<i64>, i: i64) {
-    if reachable.contains(&i) || format!("{}", i).len() > 4 {
+/// Finds the set of all unique numbers reachable with `ops`, recursively, starting at `i` and
+/// having pressed `presses` buttons already. If `limit` is `Some`, then finds the set reachable up
+/// to `limit` button presses. Otherwise, finds set reachable with unlimited button presses.
+///
+/// `reachable` is a map from the reachable numbers to the amount of button presses needed to reach
+/// that number. If `limit` is `Some`, then the number of button presses recorded is the minimum
+/// number of button presses, otherwise it's just the first number of button presses that we saw
+/// that got there.
+fn find_reachable_rec(
+    ops: &Ops,
+    reachable: &mut HashMap<i64, i64>,
+    i: i64,
+    presses: i64,
+    limit: Option<i64>,
+) {
+    const MICROWAVE_DIGIT_LIMIT: usize = 4;
+
+    let min_presses = reachable.get(&i);
+
+    // 2 cases covered here:
+    // * if `limit` is `None`, then it's easy: we already have the reached number in our set, so
+    //   we're done.
+    // * however, if `limit` is `Some`, then we need to keep track of how many presses it took to
+    //   get here. If `mp > presses` then we reached this number before, but at a higher number of
+    //   button presses. We need to continue iterating now that we have a lower number of button
+    //   presses, because we could reach other numbers with more button presses than we did last
+    //   time we saw this number.
+    if let Some(mp) = min_presses
+        && (limit.is_none() || *mp <= presses)
+    {
         return;
     }
 
-    reachable.insert(i);
+    if let Some(limit) = limit
+        && presses > limit
+    {
+        return;
+    }
+
+    if format!("{}", i).len() > MICROWAVE_DIGIT_LIMIT {
+        return;
+    }
+
+    reachable.insert(i, presses);
 
     ops.iter()
-        .for_each(|op| unlimited_button_presses_rec(ops, reachable, op.apply(i)));
+        .for_each(|op| find_reachable_rec(ops, reachable, op.apply(i), presses + 1, limit));
 }
 
-fn unlimited_button_presses(ops: &Ops, reachable: &mut HashSet<i64>) {
-    unlimited_button_presses_rec(ops, reachable, 0)
+/// Finds the sum of all unique numbers reachable with `ops`. If `limit` is `Some`, then finds the
+/// sum of all reachable up to `limit` button presses. Otherwise, finds sum of all reachable with
+/// unlimited button presses.
+fn find_reachable(ops: &Ops, limit: Option<i64>) -> i64 {
+    let mut reachable = HashMap::new();
+    find_reachable_rec(ops, &mut reachable, 0, 0, limit);
+    reachable.keys().sum()
 }
