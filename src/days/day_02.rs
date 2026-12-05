@@ -4,7 +4,11 @@ use std::{
     io::{BufWriter, Write},
 };
 
-use aoclib_rs::{histogram, option_min_max::OptionMinMax, prep_io, printwriteln};
+use aoclib_rs::{
+    hash_map::histogram::{decrement_and_remove_at_0, histogram},
+    option_min_max::OptionMinMax,
+    prep_io, printwriteln,
+};
 
 #[derive(Clone, Copy)]
 enum Waypoint {
@@ -98,12 +102,7 @@ fn part2<W: Write>(writer: &mut BufWriter<W>, program: &str) {
         curr = Waypoint::try_from(max.0).unwrap();
         dist += max.1;
 
-        let max_quantity = hist.get(&max.0).unwrap();
-        if *max_quantity == 1 {
-            hist.remove(&max.0);
-        } else {
-            hist.insert(max.0, max_quantity - 1);
-        }
+        decrement_and_remove_at_0(&mut hist, &max.0).unwrap();
     }
 
     printwriteln!(writer, "{}", dist).unwrap();

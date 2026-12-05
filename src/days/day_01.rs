@@ -1,6 +1,6 @@
 use std::io::{BufWriter, Write};
 
-use aoclib_rs::{prep_io, printwriteln, sorted_histogram};
+use aoclib_rs::{hash_map::histogram::sorted_histogram, prep_io, printwriteln};
 
 pub fn run(example: bool) {
     let mut contents = String::new();

@@ -1,6 +1,6 @@
 use std::io::{BufWriter, Write};
 
-use aoclib_rs::{prep_io, printwriteln};
+use aoclib_rs::{point::Point2d, prep_io, printwriteln, vec};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Cell {
@@ -27,28 +27,25 @@ pub fn run(example: bool) {
         .map(|row| row.chars().map(Cell::from).collect())
         .collect();
 
-    let mut trees = Vec::new();
-    for (y, row) in grid.iter().enumerate() {
-        for (x, cell) in row.iter().enumerate().take(row.len()) {
-            if *cell == Cell::Tree {
-                trees.push((x, y));
-            }
-        }
-    }
-    trees.sort_by_key(|a| a.0);
+    let mut trees = vec::build_sparse_2d_grid(&grid, |_, cell| *cell == Cell::Tree);
+    trees.sort_by_key(|a| a.0.x());
 
     part1(&mut writer, &grid, &trees);
     part2(&mut writer, &grid, &trees);
 }
 
-fn part1<W: Write>(writer: &mut BufWriter<W>, grid: &[Vec<Cell>], trees: &[(usize, usize)]) {
+fn part1<W: Write>(
+    writer: &mut BufWriter<W>,
+    grid: &[Vec<Cell>],
+    trees: &[(Point2d<usize>, Cell)],
+) {
     do_part(writer, grid, trees, false /* rotations_allowed */);
 }
 
 fn do_part<W: Write>(
     writer: &mut BufWriter<W>,
     grid: &[Vec<Cell>],
-    trees: &[(usize, usize)],
+    trees: &[(Point2d<usize>, Cell)],
     rotations_allowed: bool,
 ) {
     let mut squares = 0;
@@ -61,15 +58,17 @@ fn do_part<W: Write>(
 
 fn find_squares(
     grid: &[Vec<Cell>],
-    trees: &[(usize, usize)],
+    trees: &[(Point2d<usize>, Cell)],
     i: usize,
     rotations_allowed: bool,
 ) -> i64 {
-    let (col, row) = trees[i];
+    let (p, _) = &trees[i];
+    let (col, row) = (p.x(), p.y());
 
     let mut squares = 0;
     for tree in trees.iter().skip(i + 1) {
-        let &(x, y) = tree;
+        let (p, _) = tree;
+        let (x, y) = (p.x(), p.y());
 
         if ((rotations_allowed && y > row) || (!rotations_allowed && y == row))
             && verify_square(
@@ -106,6 +105,10 @@ fn verify_square(grid: &[Vec<Cell>], row: i32, col: i32, dx: i32, dy: i32) -> bo
         && grid[bottom_right.1 as usize][bottom_right.0 as usize] == Cell::Tree
 }
 
-fn part2<W: Write>(writer: &mut BufWriter<W>, grid: &[Vec<Cell>], trees: &[(usize, usize)]) {
+fn part2<W: Write>(
+    writer: &mut BufWriter<W>,
+    grid: &[Vec<Cell>],
+    trees: &[(Point2d<usize>, Cell)],
+) {
     do_part(writer, grid, trees, true /* rotations_allowed */);
 }
