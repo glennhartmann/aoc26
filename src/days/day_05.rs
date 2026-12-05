@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     io::{BufWriter, Write},
     sync::LazyLock,
 };
@@ -92,6 +92,7 @@ pub fn run(example: bool) {
     let ops = Ops::from(contents[0]);
 
     part1(&mut writer, &ops);
+    part2(&mut writer, &ops);
 }
 
 fn part1<W: Write>(writer: &mut BufWriter<W>, ops: &Ops) {
@@ -145,4 +146,27 @@ fn n_choose_k_rec(
 
 fn n_choose_k(ops: &Ops, v: &mut Ops, k: usize, m: &mut HashMap<i64, Ops>) {
     n_choose_k_rec(ops, v, 0, 0, k, m)
+}
+
+fn part2<W: Write>(writer: &mut BufWriter<W>, ops: &Ops) {
+    let mut reachable = HashSet::new();
+    unlimited_button_presses(ops, &mut reachable);
+
+    let total: i64 = reachable.iter().sum();
+    printwriteln!(writer, "{}", total).unwrap();
+}
+
+fn unlimited_button_presses_rec(ops: &Ops, reachable: &mut HashSet<i64>, i: i64) {
+    if reachable.contains(&i) || format!("{}", i).len() > 4 {
+        return;
+    }
+
+    reachable.insert(i);
+
+    ops.iter()
+        .for_each(|op| unlimited_button_presses_rec(ops, reachable, op.apply(i)));
+}
+
+fn unlimited_button_presses(ops: &Ops, reachable: &mut HashSet<i64>) {
+    unlimited_button_presses_rec(ops, reachable, 0)
 }
