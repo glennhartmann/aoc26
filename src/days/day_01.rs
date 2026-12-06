@@ -1,6 +1,6 @@
 use std::io::{BufWriter, Write};
 
-use aoclib_rs::{hash_map::histogram::sorted_histogram, prep_io, printwriteln};
+use aoclib_rs::{hash_map::histogram::histogram_sorted_by_val, prep_io, printwriteln};
 
 pub fn run(example: bool) {
     let mut contents = String::new();
@@ -8,7 +8,7 @@ pub fn run(example: bool) {
 
     let contents: Vec<i64> = contents.iter().map(|v| v.parse().unwrap()).collect();
 
-    let v = sorted_histogram(contents.into_iter());
+    let v = histogram_sorted_by_val(contents.into_iter());
     part1(&mut writer, &v);
     part2(&mut writer, &v);
 }

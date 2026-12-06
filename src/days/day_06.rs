@@ -1,11 +1,12 @@
-use crate::dijkstra::{Dijkstrable, PqElement};
-
 use std::{
     collections::{HashMap, HashSet},
     io::{BufWriter, Write},
 };
 
-use aoclib_rs::{prep_io, printwriteln};
+use aoclib_rs::{
+    dijkstra::{Dijkstrable, PqElement},
+    prep_io, printwriteln,
+};
 
 // Adjacency list - map from node to a set of its neighbours. The value also includes an
 // `Option<i64>` which represents the distance from a starting point, for use in Dijkstra's
