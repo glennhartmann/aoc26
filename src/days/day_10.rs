@@ -1,8 +1,210 @@
-use aoclib_rs::prep_io;
+use std::{
+    fmt,
+    io::{BufWriter, Write},
+    iter,
+};
+
+use aoclib_rs::{
+    dijkstra::{Dijkstrable, PqElement},
+    dir::{Dir4, Direction},
+    point::Point2d,
+    prep_io, printwriteln,
+};
+
+#[derive(Clone, Debug, PartialEq)]
+enum Tile {
+    Path,
+    Crystal,
+    Robot,
+    Shelter,
+}
+
+impl From<char> for Tile {
+    fn from(c: char) -> Self {
+        match c {
+            '.' => Self::Path,
+            '#' => Self::Crystal,
+            '@' => Self::Robot,
+            'S' => Self::Shelter,
+            _ => panic!("invalid input"),
+        }
+    }
+}
+
+impl fmt::Display for Tile {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Tile::Path => write!(f, ".")?,
+            Tile::Crystal => write!(f, "#")?,
+            Tile::Robot => write!(f, "@")?,
+            Tile::Shelter => write!(f, "S")?,
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, derive_more::Deref, derive_more::DerefMut)]
+struct Region(Vec<Vec<(Tile, Option<i64>)>>);
+
+impl Region {
+    fn get_dist_sum(&mut self) -> i64 {
+        let robots = self.get_robot_positions();
+        robots.iter().map(|r| self.get_dist_for_robot(r)).sum()
+    }
+
+    fn get_robot_positions(&self) -> Vec<Point2d<usize>> {
+        let mut v = Vec::new();
+
+        self.iter().enumerate().for_each(|(y, row)| {
+            Self::get_robot_positions_in_row(y, row, &mut v);
+        });
+
+        v
+    }
+
+    fn get_robot_positions_in_row(
+        y: usize,
+        row: &[(Tile, Option<i64>)],
+        v: &mut Vec<Point2d<usize>>,
+    ) {
+        let mut prev_pos = 0;
+        let mut it = row.iter();
+        loop {
+            let pos = it.position(|(tile, _)| *tile == Tile::Robot);
+            let Some(pos) = pos else {
+                break;
+            };
+            v.push(Point2d::new(prev_pos + pos, y));
+            prev_pos = prev_pos + pos + 1;
+        }
+    }
+
+    fn get_dist_for_robot(&mut self, r: &Point2d<usize>) -> i64 {
+        self.reset();
+        self.dijkstra((r.x(), r.y()), 0, (self[0].len(), self.len()));
+        for row in self.iter() {
+            let mut it = row.iter();
+            loop {
+                let shelter = it.find(|(tile, _)| *tile == Tile::Shelter);
+                let Some(shelter) = shelter else {
+                    break;
+                };
+
+                if let Some(dist) = shelter.1 {
+                    return dist;
+                }
+            }
+        }
+
+        panic!("couldn't find reachable shelter");
+    }
+
+    fn reset(&mut self) {
+        self.iter_mut()
+            .for_each(|row| row.iter_mut().for_each(|(_, dist)| *dist = None));
+    }
+}
+
+impl From<&[&str]> for Region {
+    fn from(v: &[&str]) -> Self {
+        Self(
+            v.iter()
+                .map(|row| row.chars().map(|c| (Tile::from(c), None)).collect())
+                .collect(),
+        )
+    }
+}
+
+impl fmt::Display for Region {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for row in self.iter() {
+            for (tile, _) in row {
+                write!(f, "{}", tile)?;
+            }
+            writeln!(f)?;
+        }
+        Ok(())
+    }
+}
+
+impl Dijkstrable for Region {
+    type Point = (usize, usize);
+    type Bounds = (usize, usize);
+    type Dist = i64;
+    type PQE = PqElement<(usize, usize), i64>;
+
+    fn neighbours(
+        &self,
+        p: Self::Point,
+        b: Self::Bounds,
+    ) -> impl Iterator<Item = (Self::Point, Self::Dist)> {
+        iter::zip(Dir4::iter_valid_usizes_deltas(p, b), iter::repeat(1))
+    }
+
+    fn is_impossible(&self, p: Self::Point) -> bool {
+        self.0[p.1][p.0].0 == Tile::Crystal
+    }
+
+    fn dist(&self, p: Self::Point) -> Option<Self::Dist> {
+        self.0[p.1][p.0].1
+    }
+
+    fn set_dist(&mut self, p: Self::Point, dist: Option<Self::Dist>) {
+        self.0[p.1][p.0].1 = dist;
+    }
+}
+
+#[derive(Debug, derive_more::Deref, derive_more::DerefMut)]
+struct Regions(Vec<Region>);
+
+impl Regions {
+    fn get_dist_sum_product(&mut self) -> i64 {
+        self.iter_mut().map(Region::get_dist_sum).product()
+    }
+}
+
+impl From<&Vec<&str>> for Regions {
+    fn from(v: &Vec<&str>) -> Self {
+        let mut r = Self(Vec::new());
+
+        let mut it = v.iter();
+        let mut prev_pos = 0;
+        loop {
+            let pos = it.position(|row| row.is_empty());
+            let Some(pos) = pos else {
+                r.push(Region::from(&v[prev_pos..]));
+                break;
+            };
+            r.push(Region::from(&v[prev_pos..(prev_pos + pos)]));
+            prev_pos = prev_pos + pos + 1;
+        }
+
+        r
+    }
+}
+
+impl fmt::Display for Regions {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (r, region) in self.iter().enumerate() {
+            write!(f, "{}", region)?;
+            if r < self.len() - 1 {
+                writeln!(f)?;
+            }
+        }
+        Ok(())
+    }
+}
 
 pub fn run(example: bool) {
     let mut contents = String::new();
-    let (mut _writer, _contents) = prep_io(&mut contents, 10, example).unwrap();
+    let (mut writer, contents) = prep_io(&mut contents, 10, example).unwrap();
 
-    todo!();
+    let mut r = Regions::from(&contents);
+
+    part1(&mut writer, &mut r);
+}
+
+fn part1<W: Write>(writer: &mut BufWriter<W>, r: &mut Regions) {
+    let answer = r.get_dist_sum_product();
+    printwriteln!(writer, "{}", answer).unwrap();
 }
