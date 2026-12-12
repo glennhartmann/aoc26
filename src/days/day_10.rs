@@ -1,4 +1,4 @@
-use aoc26::{char_enum, grid};
+use aoc26::{Grid, char_enum};
 
 use std::{
     fmt,
@@ -21,7 +21,8 @@ char_enum!(
     (Shelter, 'S')
 );
 
-grid!(Region, (Tile, Option<i64>));
+#[derive(Clone, Debug, Eq, PartialEq, derive_more::Deref, derive_more::DerefMut)]
+struct Region(Grid<(Tile, Option<i64>)>);
 
 impl Region {
     fn get_dist_sum(&mut self) -> i64 {
@@ -84,11 +85,11 @@ impl Region {
 
 impl From<&[&str]> for Region {
     fn from(v: &[&str]) -> Self {
-        Self(
+        Self(Grid(
             v.iter()
                 .map(|row| row.chars().map(|c| (Tile::from(c), None)).collect())
                 .collect(),
-        )
+        ))
     }
 }
 

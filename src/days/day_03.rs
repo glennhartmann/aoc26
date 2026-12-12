@@ -1,13 +1,10 @@
-use aoc26::{char_enum, char_enum_grid_extras, grid, grid_display};
+use aoc26::{Grid, char_enum};
 
 use std::io::{BufWriter, Write};
 
 use aoclib_rs::{point::Point2d, prep_io, printwriteln, vec};
 
 char_enum!(Cell, (Empty, '.'), (Tree, '#'));
-
-grid!(Grid, Cell);
-char_enum_grid_extras!(Grid, Cell);
 
 pub fn run(example: bool) {
     let mut contents = String::new();
@@ -21,13 +18,13 @@ pub fn run(example: bool) {
     part2(&mut writer, &grid, &trees);
 }
 
-fn part1<W: Write>(writer: &mut BufWriter<W>, grid: &Grid, trees: &[(Point2d<usize>, Cell)]) {
+fn part1<W: Write>(writer: &mut BufWriter<W>, grid: &Grid<Cell>, trees: &[(Point2d<usize>, Cell)]) {
     do_part(writer, grid, trees, false /* rotations_allowed */);
 }
 
 fn do_part<W: Write>(
     writer: &mut BufWriter<W>,
-    grid: &Grid,
+    grid: &Grid<Cell>,
     trees: &[(Point2d<usize>, Cell)],
     rotations_allowed: bool,
 ) {
@@ -40,7 +37,7 @@ fn do_part<W: Write>(
 }
 
 fn find_squares(
-    grid: &Grid,
+    grid: &Grid<Cell>,
     trees: &[(Point2d<usize>, Cell)],
     i: usize,
     rotations_allowed: bool,
@@ -69,7 +66,7 @@ fn find_squares(
     squares
 }
 
-fn verify_square(grid: &Grid, row: i64, col: i64, dx: i64, dy: i64) -> bool {
+fn verify_square(grid: &Grid<Cell>, row: i64, col: i64, dx: i64, dy: i64) -> bool {
     let bottom_left = (col - dy, row + dx);
     let bottom_right = (bottom_left.0 + dx, bottom_left.1 + dy);
 
@@ -88,6 +85,6 @@ fn verify_square(grid: &Grid, row: i64, col: i64, dx: i64, dy: i64) -> bool {
         && *grid.at(bottom_right.0 as usize, bottom_right.1 as usize) == Cell::Tree
 }
 
-fn part2<W: Write>(writer: &mut BufWriter<W>, grid: &Grid, trees: &[(Point2d<usize>, Cell)]) {
+fn part2<W: Write>(writer: &mut BufWriter<W>, grid: &Grid<Cell>, trees: &[(Point2d<usize>, Cell)]) {
     do_part(writer, grid, trees, true /* rotations_allowed */);
 }
