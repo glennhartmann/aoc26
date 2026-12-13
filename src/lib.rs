@@ -2,43 +2,6 @@ use std::fmt;
 
 use aoclib_rs::point::Point2d;
 
-// This is probably more appropriate as a derive macro? But I don't know how to write those.
-#[macro_export]
-macro_rules! char_enum {
-    ( $n:ident, $( ($i:ident, $v:expr) ),+ ) => {
-        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-        enum $n {
-            $(
-                $i,
-            )+
-        }
-
-        impl From<char> for $n {
-            fn from(c: char) -> Self {
-                match c {
-                    $(
-                        $v => Self::$i,
-                    )+
-                    _ => panic!("invalid input"),
-                }
-            }
-        }
-
-        impl std::fmt::Display for $n {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                match self {
-                    $(
-                        Self::$i => write!(f, "{}", $v)?,
-                    )+
-                }
-                Ok(())
-            }
-        }
-    };
-}
-
-// The rest of these macros should probably be just regular generic code... I got carried away
-// learning how to do macros.
 #[derive(Clone, Debug, Eq, PartialEq, derive_more::Deref, derive_more::DerefMut)]
 pub struct Grid<T>(pub Vec<Vec<T>>);
 
