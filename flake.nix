@@ -17,7 +17,7 @@
           cargoLock = {
             lockFile = ./Cargo.lock;
             outputHashes = {
-              "aoclib-rs-0.0.20" = "sha256-/PbewiYWe9KzM+NN/ql6KzG/fajabNNDYusuzdrohd0=";
+              "aoclib-rs-0.0.21" = "sha256-uelSZZtRZ/S7fqnNw7lcffQFB6KJRivTMegOdYNMUxk=";
             };
           };
         };

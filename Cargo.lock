@@ -72,7 +72,6 @@ name = "aoc26"
 version = "0.0.1"
 dependencies = [
  "aoclib-rs",
- "char_enum_derive",
  "clap",
  "derive_more",
  "num-traits",
@@ -82,10 +81,12 @@ dependencies = [
 
 [[package]]
 name = "aoclib-rs"
-version = "0.0.20"
-source = "git+https://github.com/glennhartmann/aoclib-rs.git?tag=v0.0.20#c1f6bfb5c66f4fa7f693c923102828a1f1ab97ab"
+version = "0.0.21"
+source = "git+https://github.com/glennhartmann/aoclib-rs.git?tag=v0.0.21#6c6cfe2df40bd31e91e87836ce0a5ae6bd35b2f4"
 dependencies = [
  "anyhow",
+ "char_enum_derive",
+ "derive_more",
  "num-rational",
  "num-traits",
 ]
@@ -98,7 +99,8 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "char_enum_derive"
-version = "0.1.0"
+version = "0.0.21"
+source = "git+https://github.com/glennhartmann/aoclib-rs.git?tag=v0.0.21#6c6cfe2df40bd31e91e87836ce0a5ae6bd35b2f4"
 dependencies = [
  "proc-macro2",
  "quote",

@@ -1,10 +1,8 @@
-use aoc26::Grid;
-
-use char_enum_derive::CharEnum;
-
 use std::io::{BufWriter, Write};
 
-use aoclib_rs::{point::Point2d, prep_io, printwriteln, vec};
+use aoclib_rs::{
+    char_enum_derive::CharEnum, grid::Grid, point::Point2d, prep_io, printwriteln, vec,
+};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, CharEnum)]
 enum Cell {

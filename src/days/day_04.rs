@@ -1,8 +1,6 @@
-use char_enum_derive::CharEnum;
-
 use std::io::{BufWriter, Write};
 
-use aoclib_rs::{prep_io, printwriteln};
+use aoclib_rs::{char_enum_derive::CharEnum, prep_io, printwriteln};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, CharEnum)]
 enum Colour {

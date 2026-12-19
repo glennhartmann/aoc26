@@ -1,5 +1,3 @@
-use char_enum_derive::CharEnum;
-
 use std::{
     cmp::Ordering,
     collections::HashMap,
@@ -7,6 +5,7 @@ use std::{
 };
 
 use aoclib_rs::{
+    char_enum_derive::CharEnum,
     hash_map::histogram::{decrement_and_remove_at_0, histogram},
     option_min_max::OptionMinMax,
     prep_io, printwriteln,
